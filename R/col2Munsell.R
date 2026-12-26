@@ -69,6 +69,8 @@
 
 #' @title Convert colors into Munsell Notation
 #' 
+#' @param filter character, one of `current`, `2009`, `TBD`. Defaults to `NULL`.
+#'
 #' @description Lookup the `n` closest Munsell chips from the `munsell` lookup table from various color notations. This function replaces `rgb2munsell()`.
 #'
 #' @param col character vector of colors, `data.frame` or `matrix` of color coordinates in sRGB or CIELAB color space
@@ -154,8 +156,12 @@
 #' # sigma is the dE00 color contrast metric
 #' col2Munsell(color, space = 'sRGB')
 #'
-col2Munsell <- function(col, space = c('sRGB', 'CIELAB'), nClosest = 1) {
-  
+col2Munsell <- function(
+  col,
+  space = c('sRGB', 'CIELAB'),
+  nClosest = 1,
+  filter = NULL
+) {
   # reasonable constraints on n-closest chips
   if(nClosest < 1) {
     message('setting `nClosest to 1`')
@@ -174,9 +180,27 @@ col2Munsell <- function(col, space = c('sRGB', 'CIELAB'), nClosest = 1) {
     chroma = NA, 
     sigma = NA
   )
+  # load munsell included chips table
+  load(system.file("data/munsell_filter.rda", package = "aqp")[1])
+
+  ## maybe temporary, could be included in munsell.rda
+  munsell$chip <- ifelse(
+    munsell$hue == "N",
+    paste0(munsell$hue, " ", munsell$value, "/"),
+    paste0(munsell$hue, " ", munsell$value, "/", munsell$chroma)
+  )
+
+  if (!is.null(filter)) {
+    filter <- match.arg(filter, choices = c("current", "2009"))
+    if (filter == "current" || filter == "2009") {
+      munsell <- munsell[munsell$chip %in% munsell_filter$pantone2009, ]
+      munsell$chip <- NULL
+    }
+  }
+
   
   # sacrifice to CRAN gods
-  munsell <- NULL
+  munsell <- NULL #lol
   
   # note: this is incompatible with LazyData: true
   # load look-up table from our package
@@ -213,8 +237,13 @@ col2Munsell <- function(col, space = c('sRGB', 'CIELAB'), nClosest = 1) {
     col <- t(col2rgb(col) / 255)
     
     # sRGB [0,1] -> CIELAB
-    col <- convertColor(col, from = 'sRGB', to = 'Lab', from.ref.white = 'D65', to.ref.white = 'D65')
-    
+    col <- convertColor(
+      col,
+      from = 'sRGB',
+      to = 'Lab',
+      from.ref.white = 'D65',
+      to.ref.white = 'D65'
+    )
   } else {
     
     # convert to matrix as needed
@@ -247,7 +276,13 @@ col2Munsell <- function(col, space = c('sRGB', 'CIELAB'), nClosest = 1) {
       }
       
       # sRGB [0,1] -> CIELAB
-      col <- convertColor(col, from = 'sRGB', to = 'Lab', from.ref.white = 'D65', to.ref.white = 'D65')
+      col <- convertColor(
+        col,
+        from = 'sRGB',
+        to = 'Lab',
+        from.ref.white = 'D65',
+        to.ref.white = 'D65'
+      )
     }
     
     # CIELAB input

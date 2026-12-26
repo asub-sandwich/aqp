@@ -4,7 +4,7 @@
 \alias{col2Munsell}
 \title{Convert colors into Munsell Notation}
 \usage{
-col2Munsell(col, space = c("sRGB", "CIELAB"), nClosest = 1)
+col2Munsell(col, space = c("sRGB", "CIELAB"), nClosest = 1, filter = NULL)
 }
 \arguments{
 \item{col}{character vector of colors, \code{data.frame} or \code{matrix} of color coordinates in sRGB or CIELAB color space}
@@ -12,6 +12,8 @@ col2Munsell(col, space = c("sRGB", "CIELAB"), nClosest = 1)
 \item{space}{character, one of \code{sRGB} or \code{CIELAB}, defines the input color system}
 
 \item{nClosest}{integer, number of closest Munsell colors to return (valid range is 1-20)}
+
+\item{filter}{character, one of \code{current}, \code{2009}, \code{TBD}. Defaults to \code{NULL}.}
 }
 \value{
 an (NA-padded) \code{data.frame} containing \code{hue}, \code{value}, \code{chroma}, and CIE delta-E 2000 color contrast metric between source and nearest matching color(s).

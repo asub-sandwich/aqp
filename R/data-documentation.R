@@ -2,6 +2,15 @@
 ## document data here
 ## don't forget: @usage data(XXX)
 
+#' @title Standard Munsell Soil Book Chips
+#' @description All chips listed in standard Munsell Soil Color Book by publishing edition
+#' @keywords datasets
+#' @usage data(munsell_filter)
+#' @format A `data.frame` with the following elements:
+#'
+#'  * pantone2009: Munsell notation chips present in the Pantone 2009 edition
+"munsell_filter"
+
 
 #' @title Representative O Horizon Colors
 #' @description Representative O horizon colors for the most common types of organic soil material, at dry and moist states. Colors were derived from an analysis of soil morphologic data (5245 horizons) within the USDA-NRCS National Soil Information System. Representative colors are the L1 median colors (by [colorVariation()]) within groups generalized to "Oi", "Oe", "Oa", and all "other". These estimates may be useful place-holder values for soil color in collections where O horizon color was not recorded.
